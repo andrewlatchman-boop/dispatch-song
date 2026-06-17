@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>It All Comes Back to the Site</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange: #FF5A35;
+      --black: #1a1a1a;
+      --white: #ffffff;
+      --muted: #888888;
+      --bg: #f4f4f4;
+    }
+
+    body {
+      background: var(--bg);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--black);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 16px;
+      max-width: 560px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 4px 40px rgba(0,0,0,0.08);
+    }
+
+    .header {
+      background: var(--orange);
+      padding: 40px 36px 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: '♪';
+      position: absolute;
+      right: -10px;
+      top: -20px;
+      font-size: 140px;
+      color: rgba(255,255,255,0.08);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.65);
+      margin-bottom: 12px;
+    }
+
+    .title {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin-top: 10px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.75);
+    }
+
+    .body {
+      padding: 32px 36px 36px;
+    }
+
+    /* Custom player */
+    .player {
+      background: var(--black);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+    }
+
+    .player-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 14px;
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .play-pause-btn {
+      width: 44px;
+      height: 44px;
+      background: var(--orange);
+      border: none;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+
+    .play-pause-btn:hover { background: #e04a28; }
+
+    .play-pause-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: white;
+    }
+
+    .play-icon { display: block; margin-left: 3px; }
+    .pause-icon { display: none; }
+
+    .player.playing .play-icon { display: none; }
+    .player.playing .pause-icon { display: block; }
+
+    .progress-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-bar-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 2px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--orange);
+      border-radius: 2px;
+      width: 0%;
+      transition: width 0.1s linear;
+      pointer-events: none;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .time-label {
+      font-size: 11px;
+      color: rgba(255,255,255,0.4);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Lyrics toggle */
+    .lyrics-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--orange);
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: 'DM Sans', sans-serif;
+      width: 100%;
+      text-align: left;
+    }
+
+    .lyrics-box {
+      display: none;
+      margin-top: 16px;
+      padding: 20px;
+      background: #f9f9f9;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.9;
+      color: var(--black);
+    }
+
+    .lyrics-box.open { display: block; }
+
+    .lyrics-box .label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 18px;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .lyrics-box .label:first-child { margin-top: 0; }
+
+    .footer {
+      border-top: 1px solid #e5e5e5;
+      padding: 18px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-brand { font-size: 12px; color: var(--muted); }
+    .footer-brand strong { color: var(--black); font-weight: 600; }
+
+    .dispatch-badge {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--orange);
+    }
+
+    @media (max-width: 480px) {
+      .header { padding: 32px 24px 28px; }
+      .title { font-size: 26px; }
+      .body { padding: 24px 24px 28px; }
+      .footer { padding: 16px 24px; flex-direction: column; gap: 8px; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+
+    <div class="header">
+      <div class="eyebrow">The Dispatch · Zeelo's HubSpot Newsletter</div>
+      <div class="title">It All Comes Back to the Site</div>
+      <div class="subtitle">An original song by the Hubs Bops</div>
+    </div>
+
+    <div class="body">
+
+      <div class="player" id="player">
+        <div class="player-title">It All Comes Back to the Site</div>
+        <div class="player-controls">
+          <button class="play-pause-btn" id="playBtn" onclick="togglePlay()">
+            <svg class="play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg class="pause-icon" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          </button>
+          <div class="progress-wrap">
+            <div class="progress-bar-track" id="progressTrack" onclick="seek(event)">
+              <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+            <div class="time-row">
+              <span class="time-label" id="currentTime">0:00</span>
+              <span class="time-label" id="duration">--:--</span>
+            </div>
+          </div>
+        </div>
+        <audio id="audio" preload="metadata"
+          src="https://www.dropbox.com/scl/fi/7eob61ukzax8pskrlxukk/__Center-Page__.mp3?rlkey=t8g9s482gawnub4zs17kgdiyx&st=bvo2l6ty&dl=1">
+        </audio>
+      </div>
+
+      <button class="lyrics-toggle" onclick="toggleLyrics()">
+        <span id="toggle-arrow">▶</span>
+        <span id="toggle-label">Read the lyrics</span>
+      </button>
+
+      <div class="lyrics-box" id="lyrics">
+        <span class="label">Verse 1</span>
+        The contact's connected to the company,<br>
+        The company's connected to the deal,<br>
+        The ticket's raised against the company,<br>
+        But the Site is where it all gets real.
+
+        <span class="label">Chorus</span>
+        Oh, it all comes back to the Site,<br>
+        Oh, it all comes back to the Site,<br>
+        Every deal, every contact, every ticket you write,<br>
+        It all comes back to the Site.
+
+        <span class="label">Verse 2</span>
+        The deal is connected to the pipeline,<br>
+        The pipeline moves it stage to stage,<br>
+        But look up at the Company record,<br>
+        And the Site is sitting centre page.
+
+        <span class="label">Bridge</span>
+        Now a Site's a Company, but not just any,<br>
+        Company Type tells you what it means,<br>
+        It's the employer, it's the school, it's the Zeelo customer,<br>
+        And everything connects to it behind the scenes.<br><br>
+        Contacts sit beneath it,<br>
+        Deals are raised against it,<br>
+        Tickets link back to it,<br>
+        The Site is where the record lives.
+
+        <span class="label">Verse 3</span>
+        The association ties the records,<br>
+        The property tells you what you need to know,<br>
+        But before you log a call or close a deal,<br>
+        Find the Site, that's where you go.
+
+        <span class="label">Outro</span>
+        Log it to the Site. Keep it clean.<br>
+        One record, one truth, you know what I mean.<br>
+        Site's the spine. Site's the source.<br>
+        Back to the Site, of course.
+      </div>
+
+    </div>
+
+    <div class="footer">
+      <div class="footer-brand">From <strong>The Dispatch</strong> · Published by the PMO</div>
+      <span class="dispatch-badge">Every Thursday</span>
+    </div>
+
+  </div>
+
+  <script>
+    var audio = document.getElementById('audio');
+    var player = document.getElementById('player');
+    var progressFill = document.getElementById('progressFill');
+    var currentTimeEl = document.getElementById('currentTime');
+    var durationEl = document.getElementById('duration');
+
+    function fmt(s) {
+      var m = Math.floor(s / 60);
+      var sec = Math.floor(s % 60);
+      return m + ':' + (sec < 10 ? '0' : '') + sec;
+    }
+
+    audio.addEventListener('loadedmetadata', function() {
+      durationEl.textContent = fmt(audio.duration);
+    });
+
+    audio.addEventListener('timeupdate', function() {
+      if (audio.duration) {
+        progressFill.style.width = (audio.currentTime / audio.duration * 100) + '%';
+        currentTimeEl.textContent = fmt(audio.currentTime);
+      }
+    });
+
+    audio.addEventListener('ended', function() {
+      player.classList.remove('playing');
+      progressFill.style.width = '0%';
+      currentTimeEl.textContent = '0:00';
+    });
+
+    function togglePlay() {
+      if (audio.paused) {
+        audio.play();
+        player.classList.add('playing');
+      } else {
+        audio.pause();
+        player.classList.remove('playing');
+      }
+    }
+
+    function seek(e) {
+      var track = document.getElementById('progressTrack');
+      var rect = track.getBoundingClientRect();
+      var pct = (e.clientX - rect.left) / rect.width;
+      audio.currentTime = pct * audio.duration;
+    }
+
+    function toggleLyrics() {
+      var box = document.getElementById('lyrics');
+      var arrow = document.getElementById('toggle-arrow');
+      var label = document.getElementById('toggle-label');
+      var isOpen = box.classList.toggle('open');
+      arrow.textContent = isOpen ? '▼' : '▶';
+      label.textContent = isOpen ? 'Hide lyrics' : 'Read the lyrics';
+    }
+  </script>
+
+</body>
+</html>
